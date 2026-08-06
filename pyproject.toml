@@ -1,0 +1,11 @@
+[project]
+name = "galaxy-trustworthiness-ai"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel>=7.3.0",
+    "jupyterlab",
+    "matplotlib",
+    "pandas",
+]
