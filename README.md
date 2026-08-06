@@ -59,18 +59,33 @@ Supporting questions under investigation:
 
 ## 6. Dataset Information
 
-This project currently investigates publicly available **Galaxy Zoo** datasets. The final dataset usage may be refined during experimentation.
+This project currently investigates publicly available **Galaxy Zoo** datasets, along with a small set of established companion datasets used specifically for uncertainty quantification and out-of-distribution (OOD) experiments. The final dataset usage may be refined during experimentation.
 
-**Datasets under consideration:**
-- **Galaxy Zoo 2 Morphology Dataset** (Hugging Face)
-  https://huggingface.co/datasets/juliensimon/galaxy-zoo-2-morphology
-- **Hierarchical GZ2 Dataset** (Hugging Face)
-  https://huggingface.co/datasets/sreshwarprasad/hierarchical-gz2
+### 6.1 Baseline Classification Datasets (under consideration)
 
-**Initial dataset plan:**
-- Use a Galaxy Zoo 2–based dataset for training and testing the baseline classifier.
-- Use separate splits or distribution-shifted samples for validation and testing.
-- Investigate suitable OOD samples from different label groups, excluded morphology classes, or related galaxy image datasets.
+| Dataset | Size / Classes | Source |
+|---|---|---|
+| **Galaxy Zoo 2 (GZ2)** | 304,122 galaxies (SDSS DR7), 37-answer hierarchical vote tree | Willett et al. (2013); mirrored on Hugging Face: [`juliensimon/galaxy-zoo-2-morphology`](https://huggingface.co/datasets/juliensimon/galaxy-zoo-2-morphology), [`sreshwarprasad/hierarchical-gz2`](https://huggingface.co/datasets/sreshwarprasad/hierarchical-gz2) |
+| **Galaxy10 DECaLS** | 17,736 images, 256×256, 10 classes | Leung & Bovy (2019); [astroNN documentation](https://astronn.readthedocs.io/en/latest/galaxy10.html) |
+| **GalaxyMNIST** | 10,000 images, 64×64 (or 224×224 high-res), 4 classes | Walmsley et al. (2022); [GitHub: mwalmsley/galaxy_mnist](https://github.com/mwalmsley/galaxy_mnist) |
+
+Galaxy10 DECaLS is currently the leading candidate for the initial baseline classifier due to its manageable size for GPU training within an FYP timeline. GZ2 is a candidate for later-stage or extended experiments given its larger scale. Note that Galaxy10 DECaLS is known to exhibit class imbalance across its 10 categories, which will need to be accounted for during training and evaluation.
+
+### 6.2 Uncertainty Quantification Datasets (under consideration)
+
+- **GZ2 / Galaxy10 DECaLS with vote-fraction soft labels** — used as in Walmsley et al. (2020), *"Galaxy Zoo: Probabilistic Morphology through Bayesian CNNs and Active Learning,"* which applies Bayesian CNNs directly to Galaxy Zoo DECaLS data using volunteer vote fractions as soft labels to estimate predictive uncertainty. This is the closest methodological precedent to this project's own dataset plan.
+- **MiraBest** (1,256 radio galaxy images; FRI / FRII / Hybrid classes) — the standard uncertainty-quantification benchmark in galaxy classification literature, notable for including separate "Confident," "Uncertain," and "Hybrid" subsets specifically designed to test whether a model's uncertainty estimates track genuinely ambiguous ground truth. Included here as a reference dataset/methodology rather than a primary training set, since it is radio (not optical) imagery.
+
+### 6.3 Out-of-Distribution Detection Datasets (under consideration)
+
+- **Cross-survey shift: GZ2 (SDSS) → Galaxy10 DECaLS** — following DeepAstroUDA (Ćiprijanović et al., 2023), which uses SDSS/GZ2 as the source domain and an ~18k DECaLS subset as the target domain, with an additional unknown/anomaly class (gravitationally lensed galaxies) present only in the target domain. Pre-built train/validation/test splits (0.6:0.2:0.2) and code are publicly available via [GitHub: deepskies/DeepAstroUDA](https://github.com/deepskies/DeepAstroUDA) and [Zenodo (DOI: 10.5281/zenodo.7473597)](https://doi.org/10.5281/zenodo.7473597). This is the primary candidate OOD scenario, since it reuses datasets already in this project's plan without requiring new data collection.
+- **Near/far-OOD design (optional secondary scenario)** — inspired by Bayesian radio-galaxy uncertainty work, which treats a differently-instrumented but similar-class dataset as "near-OOD" and a structurally different dataset as "far-OOD." Adapted to an optical-only setting, this could involve holding out or excluding specific GZ2/Galaxy10 morphology classes as a near-OOD test set, and using GalaxyMNIST (or a different optical survey) as a far-OOD test set.
+
+### 6.4 Initial Dataset Plan
+
+- Use a Galaxy Zoo 2 or Galaxy10 DECaLS–based dataset for training and testing the baseline classifier.
+- Use separate splits or distribution-shifted samples (e.g., cross-survey DeepAstroUDA-style splits) for validation and testing.
+- Investigate suitable OOD samples from different label groups, excluded morphology classes, or related galaxy image datasets (e.g., GalaxyMNIST, cross-survey DECaLS data).
 
 This plan is subject to change as dataset exploration and experimentation progress.
 
@@ -292,17 +307,39 @@ These documents are drafted iteratively alongside implementation work.
 
 ## 15. References / Important Papers
 
-*(To be populated as the literature review progresses. Key areas of reference include predictive uncertainty estimation, out-of-distribution detection, explainable AI methods such as Grad-CAM, and prior work on galaxy morphology classification using the Galaxy Zoo datasets.)*
+*(This list will continue to grow as the literature review progresses.)*
+
+**Datasets:**
+- Willett, K. W. et al. (2013). *Galaxy Zoo 2: detailed morphological classifications for 304,122 galaxies from the Sloan Digital Sky Survey.* MNRAS, 435(4), 2835–2860.
+- Leung, H. & Bovy, J. (2019). *Galaxy10 DECaLS* [Dataset]. https://astronn.readthedocs.io/en/latest/galaxy10.html
+- Walmsley, M. et al. (2022). *GalaxyMNIST* [Dataset]. https://github.com/mwalmsley/galaxy_mnist
+- Porter, F. & Scaife, A. M. M. (2023). *MiraBest* [Dataset] — radio galaxy classification benchmark with Confident/Uncertain/Hybrid subsets.
+
+**Uncertainty Quantification:**
+- Walmsley, M. et al. (2020). *Galaxy Zoo: Probabilistic Morphology through Bayesian CNNs and Active Learning.* arXiv:1905.07424.
+- Mohan, D., Scaife, A. M. M., Porter, F., Walmsley, M., & Bowles, M. (2022). *Quantifying Uncertainty in Deep Learning Approaches to Radio Galaxy Classification.* MNRAS, 511(3), 3722. arXiv:2201.01203.
+- Mohan, D. & Scaife, A. M. M. (2024). *Evaluating Bayesian deep learning for radio galaxy classification.* arXiv:2405.18351.
+
+**Out-of-Distribution Detection:**
+- Ćiprijanović, A. et al. (2023). *DeepAstroUDA: Semi-Supervised Universal Domain Adaptation for Cross-Survey Galaxy Morphology Classification and Anomaly Detection.* Machine Learning: Science and Technology, 4(2), 025013. arXiv:2302.02005. Code: https://github.com/deepskies/DeepAstroUDA
+- Lochner, M. & Bassett, B. A. (2021). *Astronomaly: Personalised active anomaly detection in astronomical data.* Astronomy and Computing.
+
+**Explainable AI:**
+- Selvaraju, R. R. et al. (2017). *Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization.* ICCV 2017.
+- Benchmark analysis of saliency-based explainable deep learning methods for the morphological classification of radio galaxies. (2025). arXiv:2502.17207 — demonstrates that Grad-CAM, Grad-CAM++, and Score-CAM produce astrophysically meaningful attribution maps for FRI/FRII radio galaxy classification.
+
+**Trustworthy AI / Combined Frameworks (motivating this project's research gap):**
+- Seuss, D. (2021). *Bridging the Gap Between Explainable AI and Uncertainty Quantification to Enhance Trustability.* arXiv:2105.11828 — position paper noting these two research areas had not yet been jointly explored.
 
 ---
 
 ## 16. Author Information
 
-**Author:** *Pramesh Lakmina* \
-**Program:** *Computer Science and Engineering*\
-**Institution:** *IIT* \
-**Supervisor:** *Navodh Neranjan* \
-**Contact:** rvkpplakmina2000@gmail.com
+**Author:** *[Your Name]*
+**Program:** *[Your Degree Program]*
+**Institution:** *[Your University]*
+**Supervisor:** *[Supervisor Name]*
+**Contact:** *[Your Email]*
 
 ---
 
