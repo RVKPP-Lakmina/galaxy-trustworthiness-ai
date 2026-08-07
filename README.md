@@ -335,11 +335,11 @@ These documents are drafted iteratively alongside implementation work.
 
 ## 16. Author Information
 
-**Author:** *[Your Name]*
-**Program:** *[Your Degree Program]*
-**Institution:** *[Your University]*
-**Supervisor:** *[Supervisor Name]*
-**Contact:** *[Your Email]*
+**Author:** *Pramesh Lakmina*\
+**Program:** *Computer science and Engineering  *\
+**Institution:** *IIT*\
+**Supervisor:** *Navod Neranjan*\
+**Contact:** *rvkpplakmina2000@gmail.com*\
 
 ---
 
