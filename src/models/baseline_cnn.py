@@ -13,7 +13,7 @@ class BaselineResNet34(nn.Module):
 
         # Replace final fully connected layer to match number of galaxy classes
         in_features = self.model.fc.in_features
-        self.model = resnet34(weights=weights)
+        self.model.fc = nn.Linear(in_features, num_classes)
 
 
     def forward(self, x):
