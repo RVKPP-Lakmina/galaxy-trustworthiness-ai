@@ -1,7 +1,7 @@
 import torch.nn as nn
 from torchvision.models import vgg16, VGG16_Weights
 
-class Baseline(nn.Module):
+class BaselineVGG16(nn.Module):
     """
     VGG16 architecture configured for Galaxy morphology classification.
     Represents a deep linear convolutional stack without residual connections.
