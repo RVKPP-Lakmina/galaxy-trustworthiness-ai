@@ -12,9 +12,13 @@ class BaselineVGG16(nn.Module):
         weights = VGG16_Weights.DEFAULT if pretrained else None
         self.model = vgg16(weights=weights)
 
-        # Modify classifier final layer for our 10 galaxy classed
-        in_features = self.model.classifier[6].in_features
-        self.model.classifier[6] = nn.Linear(in_features, num_classes)
+        # # Modify classifier final layer for our 10 galaxy classed
+        # in_features = self.model.classifier[6].in_features
+        # self.model.classifier[6] = nn.Linear(in_features, num_classes)
+
+        # VGG's classifier is a Sequential block; the final linear layer is at index 6
+        self.num_features = self.model.classifier[6].in_features
+        self.model.classifier[6] = nn.Identity()
 
     def forward(self, x):
         return self.model(x)

@@ -1,0 +1,55 @@
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class IsoMaxPlusLossFirstPart(nn.Module):
+    """
+    Replaces the final linear classification layer.
+    Computes distance-based logits instead of dot-product logits.
+    """
+
+    def __init__(self, num_features, num_classes=10, temperature=1.0):
+        super(IsoMaxPlusLossFirstPart, self).__init__()
+        self.num_features = num_features
+        self.num_classes = num_classes
+        self.temperature = temperature
+
+        # Learnable prototypes for each class
+        self.prototypes = nn.Parameter(torch.Tensor(num_classes, num_features))
+        nn.init.constant_(self.prototypes, 0.0)
+
+        # Distance multiplier
+        self.distance_multiplier = nn.Parameter(torch.Tensor(1))
+        nn.init.constant_(self.distance_multiplier, 1.0)
+
+    def forward(self, features):
+        # Normalize features and prototypes
+        features_norm = F.normalize(features, p=2, dim=1)
+        prototypes_norm = F.normalize(self.prototypes, p=2, dim=1)
+
+        # Calculate pairwise Euclidean distance
+        distances = torch.cdist(features_norm, prototypes_norm, p=2.0)
+
+        # Convert distances to logits (closer distance = higher logit)
+        logits = -self.distance_multiplier * distances
+
+        return logits / self.temperature
+
+
+class IsoMaxPlusLossSecondPart(nn.Module):
+    """
+    The actual loss function applied to the IsoMaxPlus logits.
+    Standard CrossEntropy works perfectly on these distance-based logits.
+    """
+
+    def __init__(self, entropic_scale=10.0):
+        super(IsoMaxPlusLossSecondPart, self).__init__()
+        self.entropic_scale = entropic_scale
+        self.criterion = nn.CrossEntropyLoss()
+
+    def forward(self, logits, targets):
+        # Scale logits before applying cross-entropy to enforce margin
+        scaled_logits = logits * self.entropic_scale
+
+        return self.criterion(scaled_logits, targets)

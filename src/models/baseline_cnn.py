@@ -1,20 +1,23 @@
 import torch.nn as nn
 from torchvision.models import resnet34, ResNet34_Weights
 
+
 class BaselineResNet34(nn.Module):
     """
-    Baseline ResNet-34 architecture configured for Galaxy morphology classification
+    ResNet-34 configured as a feature extractor for IsoMaxPlus.
     """
 
-    def __init__(self, num_classes: int = 10, pretrained: bool = True):
+    def __init__(self, pretrained: bool = True):
         super().__init__()
         weights = ResNet34_Weights.DEFAULT if pretrained else None
         self.model = resnet34(weights=weights)
 
-        # Replace final fully connected layer to match number of galaxy classes
-        in_features = self.model.fc.in_features
-        self.model.fc = nn.Linear(in_features, num_classes)
+        # Extract feature dimension (512 for ResNet-34)
+        self.num_features = self.model.fc.in_features
 
+        # Replace the final classification layer with an Identity layer
+        self.model.fc = nn.Identity()
 
     def forward(self, x):
+        # Outputs shape: [batch_size, 512]
         return self.model(x)

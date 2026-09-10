@@ -12,9 +12,13 @@ class BaselineEfficientNet(nn.Module):
         weights = EfficientNet_B0_Weights.DEFAULT if pretrained else None
         self.model = efficientnet_b0(weights=weights)
 
-        # Modify classifier final layer
-        in_features = self.model.classifier[1].in_features
-        self.model.classifier[1] = nn.Linear(in_features, num_classes)
+        # # Modify classifier final layer
+        # in_features = self.model.classifier[1].in_features
+        # self.model.classifier[1] = nn.Linear(in_features, num_classes)
+
+        # EfficientNet's classifier is a Sequential block; final layer is at index 1
+        self.num_features = self.model.classifier[1].in_features
+        self.model.classifier[1] = nn.Identity()
 
     def forward(self, x):
         return self.model(x)
