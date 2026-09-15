@@ -53,3 +53,22 @@ class IsoMaxPlusLossSecondPart(nn.Module):
         scaled_logits = logits * self.entropic_scale
 
         return self.criterion(scaled_logits, targets)
+
+
+class IsoMaxModelWrapper(nn.Module):
+    """
+    Wraps the CNN feature extractor and the IsoMaxPlus distance layer
+    into a single model. This allows your generic Trainer to execute a
+    single forward pass without needing to know about the separated architecture.
+    """
+    def __init__(self, feature_extractor, isomax_layer):
+        super().__init__()
+        self.feature_extractor = feature_extractor
+        self.isomax_layer = isomax_layer
+
+    def forward(self, x):
+        # 1. Extract raw features
+        features = self.feature_extractor(x)
+        # 2. Convert features to distance-based logits
+        logits = self.isomax_layer(features)
+        return logits
