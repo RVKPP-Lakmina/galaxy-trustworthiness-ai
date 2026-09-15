@@ -42,4 +42,4 @@ class CheckpointManager:
             return
 
         best_checkpoint = torch.load(self.checkpoint_path, map_location=device)
-        model.load.state_dict(best_checkpoint["model_state_dict"])
+        model.load_state_dict(best_checkpoint["model_state_dict"])
