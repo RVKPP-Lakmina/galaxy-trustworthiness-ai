@@ -22,6 +22,7 @@ class Trainer:
             num_epochs: int = 10,
             device= None,
             checkpoint_path: str = "results/best_model.pth",
+            scheduler=None,
     ):
         """
         Args:
@@ -32,12 +33,15 @@ class Trainer:
             num_epochs: Number of training epochs.
             device: Device to train on.
             checkpoint_path: Path for the best validation checkpoint.
+            scheduler: Optional LR scheduler stepped on val loss each epoch
+                (e.g. ReduceLROnPlateau).
         """
 
         self.dataloader = dataloader
         self.criterion = criterion
         self.optimizer = optimizer
         self.num_epochs = num_epochs
+        self.scheduler = scheduler
 
         self.device = define_device(device)
         self.model = model.to(self.device)
@@ -66,6 +70,9 @@ class Trainer:
                     self.checkpoint.maybe_save(
                         epoch=epoch, epoch_loss=epoch_loss, model=self.model, optimizer=self.optimizer
                     )
+
+                    if self.scheduler is not None:
+                        self.scheduler.step(epoch_loss)
         self.checkpoint.load_best(self.model, self.device)
         print("\n Training phase has been completed")
 
@@ -109,6 +116,7 @@ def train_model(
         num_epochs: int = 10,
         device= None,
         checkpoint_path: str = "results/best_model.pth",
+        scheduler=None,
 ):
     """
     Backward-compatible functional entry point, in case other code
@@ -123,6 +131,7 @@ def train_model(
         num_epochs=num_epochs,
         device=device,
         checkpoint_path=checkpoint_path,
+        scheduler=scheduler,
     )
 
     return trainer.train()
