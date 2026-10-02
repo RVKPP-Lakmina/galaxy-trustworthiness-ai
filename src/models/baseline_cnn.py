@@ -18,6 +18,10 @@ class BaselineResNet34(nn.Module):
         # Replace the final classification layer with an Identity layer
         self.model.fc = nn.Identity()
 
+        # A dropout layer for Monte Carlo Dropout Uncertainty Estimation
+        self.dropout = nn.Dropout(p=0.5)
+
     def forward(self, x):
         # Outputs shape: [batch_size, 512]
-        return self.model(x)
+        features = self.model(x)
+        return self.dropout(features)

@@ -1,9 +1,10 @@
 [project]
 name = "galaxy-trustworthiness-ai"
 version = "0.1.0"
-description = "Add your description here"
+description = "Trustworthiness (calibration, OOD, uncertainty, XAI) for Galaxy10 DECaLS classifiers"
 requires-python = ">=3.12"
 dependencies = [
+    "h5py",
     "ipykernel>=7.3.0",
     "jupyterlab",
     "kagglehub[hf-datasets]>=1.0.2",
@@ -11,6 +12,19 @@ dependencies = [
     "numpy>=2.5.1",
     "pandas",
     "pandas-stubs~=3.0.5",
+    "pillow",
+    "scikit-learn",
     "torch>=2.14.0",
     "torchvision>=0.29.0",
+    "tqdm",
 ]
+
+# CUDA builds of torch/torchvision on Windows/Linux (PyPI only ships CPU wheels on Windows)
+[tool.uv.sources]
+torch = { index = "pytorch-cu130", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }
+torchvision = { index = "pytorch-cu130", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
