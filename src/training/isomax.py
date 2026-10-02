@@ -9,7 +9,7 @@ class IsoMaxPlusLossFirstPart(nn.Module):
     Computes distance-based logits instead of dot-product logits.
     """
 
-    def __init__(self, num_features, num_classes=10, temperature=1.0):
+    def __init__(self, num_features, num_classes=10, temperature=1.0, prototype_init="normal"):
         super(IsoMaxPlusLossFirstPart, self).__init__()
         self.num_features = num_features
         self.num_classes = num_classes
@@ -17,7 +17,12 @@ class IsoMaxPlusLossFirstPart(nn.Module):
 
         # Learnable prototypes for each class
         self.prototypes = nn.Parameter(torch.Tensor(num_classes, num_features))
-        nn.init.constant_(self.prototypes, 0.0)
+        # Zero init is degenerate: normalize(0) = 0, so every class starts equidistant
+        # and the gradient through F.normalize blows up (~1/eps). IsoMax+ uses N(0, 1).
+        if prototype_init == "zero":
+            nn.init.constant_(self.prototypes, 0.0)
+        else:
+            nn.init.normal_(self.prototypes, mean=0.0, std=1.0)
 
         # Distance multiplier
         self.distance_multiplier = nn.Parameter(torch.Tensor(1))

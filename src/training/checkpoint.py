@@ -38,7 +38,7 @@ class CheckpointManager:
     def load_best(self, model, device):
         """Reload the best saved checkpoint's weight into model, if one exists."""
 
-        if not os.path.isdir(self.checkpoint_path):
+        if not os.path.isfile(self.checkpoint_path):
             return
 
         best_checkpoint = torch.load(self.checkpoint_path, map_location=device)

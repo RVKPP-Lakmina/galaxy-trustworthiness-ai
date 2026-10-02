@@ -89,7 +89,6 @@ def main():
         mode="min",
         factor=0.1,
         patience=4,
-        verbose=True,
     )
 
     epochs = 50
