@@ -44,7 +44,8 @@ Dates are the real commit dates from git history. New entries are added on the d
 - Scaffolded `src/astrotrust/` package, configs and shared data contract.
 - Data pipeline: manifest and 70/15/15 split, quality audit, graded SDSS-like shift (severity 0-4), SDSS cross-match (full run in progress).
 - Failure scores (MSP, energy, MC-Dropout), selective-prediction triage (AURC, Workload@eps), Grad-CAM, Streamlit app, tests.
-- Model factory, resumable training and inference stages; thin-slice end-to-end run in progress.
+- Model factory, resumable training and inference stages. Thin slice (ResNet-34, 3 epochs) ran train -> infer -> triage -> app; fixed an AMP NaN on the T2000 by recomputing non-finite batches in fp32.
+- Colab runner notebook (train/infer/xai, resumable via Drive); dataset URL verified (Zenodo 10845026).
 
 ## Next
 - Day 2: full inference, SmoothGrad/GradientSHAP, faithfulness suite, statistics.
