@@ -1,0 +1,5 @@
+subset: {per_level: 500, per_level_shap: 300}
+smoothgrad: {n: 25, noise: 0.15}
+gradientshap: {background: 50, n_samples: 20}
+road_percentiles: [0.1, 0.2, 0.3, 0.4, 0.5]
+methods: [gradcam, smoothgrad, gradientshap]

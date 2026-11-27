@@ -1,0 +1,7 @@
+# severity 0..4 ; s=0 identity. Values interpolate linearly to s=4 (SDSS-like).
+fwhm_in_arcsec: 1.1
+fwhm_out_arcsec: 1.4
+pxscale_in: 0.262
+pxscale_out: 0.396
+noise_sigma_max: 0.06     # fraction of 0-1 range at s=4 (calibrate vs real SDSS)
+severities: [0, 1, 2, 3, 4]

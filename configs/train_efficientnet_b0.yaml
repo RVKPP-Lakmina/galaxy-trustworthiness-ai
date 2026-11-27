@@ -1,0 +1,9 @@
+backbone: efficientnet_b0
+seeds: [0, 1, 2, 3, 4, 5]
+epochs: 12
+batch_size: 64
+lr: 3.0e-4
+weight_decay: 1.0e-4
+dropout: 0.3              # tuned on val (grid in configs/triage.yaml)
+amp: true
+num_workers: 2

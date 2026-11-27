@@ -1,0 +1,5 @@
+eps: [0.01, 0.02, 0.05]
+mc_passes: 30
+dropout_grid: [0.1, 0.3, 0.5]
+baselines: {softmax_threshold: 0.8}
+bootstrap: {n: 1000, ci: 0.95}
