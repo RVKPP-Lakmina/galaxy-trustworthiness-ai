@@ -47,6 +47,8 @@ Dates are the real commit dates from git history. New entries are added on the d
 - Model factory, resumable training and inference stages. Thin slice (ResNet-34, 3 epochs) ran train -> infer -> triage -> app; fixed an AMP NaN on the T2000 by recomputing non-finite batches in fp32.
 - Colab runner notebook (train/infer/xai, resumable via Drive); dataset URL verified (Zenodo 10845026).
 
+- XAI faithfulness suite (Grad-CAM, SmoothGrad, GradientSHAP; deletion/insertion, ROAD, OGSF, sanity checks, random and centre-Gaussian baselines) and statistics/report stages (ANOVA, bootstrap CIs, H1-H3 verdicts, figures). All stages run on the thin slice; 16 tests pass.
+
 ## Next
-- Day 2: full inference, SmoothGrad/GradientSHAP, faithfulness suite, statistics.
+- Day 2: Colab training (2 backbones x 6 seeds), full inference and XAI runs, real-SDSS set.
 - Day 3: results and figures, app polish, README, code review.
