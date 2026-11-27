@@ -5,3 +5,9 @@ __pycache__/
 .vscode/
 results/*.pth
 *.pt
+work/
+datasets/*.h5
+results/preds/
+results/xai/
+results/ckpt/
+wandb/
