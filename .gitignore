@@ -1,1 +1,11 @@
-*raw_data
+# data and trained models live on Google Drive, not in git
+*.h5
+*.npy
+*.npz
+*.pt
+data/
+models/
+results/
+__pycache__/
+.ipynb_checkpoints/
+.idea/
