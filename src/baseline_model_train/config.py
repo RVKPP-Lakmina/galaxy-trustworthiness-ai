@@ -31,6 +31,9 @@ IMAGENET_STD = [0.229, 0.224, 0.225]   # per-channel std of ImageNet (0-1 scale)
 BATCH_SIZE = 32
 NUM_WORKERS = 2
 EPOCHS = 20
+LR_HEAD_FACTOR = 10.0   # LR_HEAD = LR_BACKBONE * LR_HEAD_FACTOR
+LR_SWEEP = [0.001, 0.003, 0.01] # learning rates to sweep over
+BEST_LR = { "resnet34": 0.001, "efficientnet_b0": 0.001 }   # best learning rates found by sweep
 LR_BACKBONE = 0.001   # small: keep the pre-trained features
 LR_HEAD = 0.01        # larger: the new layer starts from random weights
 MOMENTUM = 0.9

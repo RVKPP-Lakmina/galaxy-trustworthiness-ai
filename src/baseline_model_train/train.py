@@ -21,8 +21,10 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 
-def run_name(model_name, seed):
-    return f"{model_name}_seed{seed}"
+def run_name(model_name, seed, tag=None):
+    """resnet34_seed0, or resnet34_lr0.003_seed0 for an LR sweep run."""
+    return f"{model_name}_{tag}_seed{seed}" if tag else f"{model_name}_seed{seed}"
+
 
 
 def train_one_epoch(model, loader, loss_fn, optimizer, device):
@@ -62,11 +64,13 @@ def is_done(model_name, seed, epochs=C.EPOCHS):
     return path.exists() and len(pd.read_csv(path)) >= epochs
 
 
-def fit(model_name, seed, epochs=C.EPOCHS, device=None):
+def fit(model_name, seed, lr_backbone=None, tag=None, epochs=C.EPOCHS, device=None):
     """Train one model with one seed. Saves the best checkpoint and the history to Drive."""
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-    name = run_name(model_name, seed)
-    print(f"\n=== {name} on {device} ===")
+    lr_backbone = lr_backbone or C.BEST_LR[model_name]   # best learning rate found by sweep
+    lr_head = lr_backbone * C.LR_HEAD_FACTOR
+    name = run_name(model_name, seed, tag)
+    print(f"\n=== {name} on {device} | lr backbone {lr_backbone} head {lr_head} ===")
 
     set_seed(seed)                       # before the model and loaders are created
     loaders = get_loaders(("train", "val"))
@@ -74,8 +78,8 @@ def fit(model_name, seed, epochs=C.EPOCHS, device=None):
 
     loss_fn = nn.CrossEntropyLoss()      # no label smoothing (defence sheet row 11)
     optimizer = torch.optim.SGD([
-        {"params": model.backbone.parameters(), "lr": C.LR_BACKBONE},
-        {"params": model.head.parameters(), "lr": C.LR_HEAD},
+        {"params": model.backbone.parameters(), "lr": lr_backbone},
+        {"params": model.head.parameters(), "lr": lr_head},
     ], momentum=C.MOMENTUM)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
