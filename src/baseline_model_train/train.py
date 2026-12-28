@@ -58,9 +58,9 @@ def evaluate(model, loader, loss_fn, device):
     return total_loss / n, correct / n
 
 
-def is_done(model_name, seed, epochs=C.EPOCHS):
+def is_done(model_name, seed, tag=None, epochs=C.EPOCHS):
     """True if this run already finished all epochs (lets you continue after a disconnect)."""
-    path = C.RESULTS_DIR / f"{run_name(model_name, seed)}_history.csv"
+    path = C.RESULTS_DIR / f"{run_name(model_name, seed, tag)}_history.csv"
     return path.exists() and len(pd.read_csv(path)) >= epochs
 
 
